@@ -316,3 +316,34 @@ Registro de lo hecho en cada sesión de trabajo y de lo pendiente al cerrarla (p
   - columna ARCA en los listados;
   - aviso al contabilizar un comprobante no validado.
 - **Pruebas:** 31 nuevas (22 de validación y 9 de OCR del CAE). Suite completa: 384 OK; lint, formato y build del frontend OK.
+
+## 2026-12-14
+
+**14:46** — CUU-022 Consultar estado de comprobante (rama `feature/cuu022-estado-comprobante`, sin commit). Sin migración.
+- Entorno: Python 3.12 ya no estaba instalado (quedaba solo 3.15) y el `.venv` del backend no arrancaba. Se reinstaló 3.12 con winget (`--scope user`, misma versión que el CI) y se recreó el `.venv` con `requirements-dev.txt`.
+- Backend: `GET /api/comprobantes` lista ventas y compras juntas, de la más reciente a la más antigua. Filtra por operación, fechas, estado contable, estado fiscal y texto (contraparte o número). `compras_service.listar` y `ventas_service.listar` reciben el filtro opcional `estado_fiscal`.
+- `GET /api/comprobantes/{COMPRA|VENTA}/{id}` arma la ficha:
+  - estado contable con su asiento (y el contra-asiento si se anuló);
+  - estado fiscal;
+  - 5.b: observaciones de la última validación respondida, solo si el estado actual surge de ella (si se modificó después, quedan solo en el historial);
+  - 6: historial de validaciones; vacío → 6.a;
+  - comprobante digital de origen (CUU-016) con cuántos campos corrigió el usuario.
+  - 3.a: 404 si no existe.
+- Solo lectura, sin auditoría. Lo consulta cualquier usuario con sesión, incluido el rol Consulta.
+- Frontend: menú "Estado de comprobantes" (`/comprobantes`, admite `?tabla=COMPRA&id=5` y `?estado_fiscal=`). La ficha enlaza al documento original, al Libro Diario y a la compra o venta. Las tablas de diferencias y de historial se separaron de `ValidacionArca.tsx` para reutilizarlas.
+- Verificado contra la base real (solo lectura): 9 comprobantes, con estados, asientos, documentos de origen y observaciones correctos. Apareció un error que SQLite no muestra: `.is_(True)` genera `IS 1`, que SQL Server rechaza; se cambió por `== True`.
+- 10 pruebas nuevas; suite completa 394 OK; lint, formato y build del frontend OK.
+
+### Pendientes al cierre
+
+- Commit y PR de CUU-022.
+- **Atraso respecto del roadmap:** hoy empieza la Fase 7 (estabilización, hito final 18/12) y faltan CUU-013 Historial de auditoría (Fase 5), CUU-009 Balance General, CUU-010 Estado de Resultados y el dashboard parcial CUU-021 (Fase 6).
+
+**15:05** — Regularidad obtenida con el estado actual. Nuevo cronograma en la sección 11 de `docs/alcance_70_y_roadmap_eugenia.md`. Las secciones 4 y 9 quedan como registro del plan original.
+- Entrega objetivo: 15 al 19/02/2027. Fecha límite: 8 al 12/03/2027.
+- Etapas:
+  - A: CUU-009 y CUU-010, hasta el 23/12.
+  - B: CUU-013, del 4 al 15/01.
+  - C: dashboard y exportación del Libro Diario (recortables), del 18 al 29/01.
+  - D: estabilización y versión candidata, del 1 al 12/02.
+- Puntos de decisión para recortar o correr la fecha: 23/12, 15/01, 29/01 y 12/02.

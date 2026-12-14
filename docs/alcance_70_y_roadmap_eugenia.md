@@ -2,6 +2,8 @@
 
 ## 1. Objetivo
 
+> **Actualización 14/12/2026:** la regularidad se obtuvo con el estado al 14/12. La fecha de entrega pasa a la **tercera semana de febrero de 2027**, con la **segunda semana de marzo de 2027** como límite. El cronograma vigente es el de la **sección 11**; las fechas de las secciones 4 y 9 quedan como registro del plan original.
+
 El objetivo es alcanzar al **18 de diciembre de 2026** una versión integrada y demostrable de EugenIA que cubra aproximadamente el **70% del alcance funcional previsto**.
 
 El porcentaje no se medirá únicamente por cantidad de pantallas o casos de uso. La prioridad será completar un **circuito contable vertical de punta a punta**, incluyendo una primera implementación funcional de OCR, validación con ARCA, auditoría y visualización financiera.
@@ -732,3 +734,109 @@ El resultado no será solamente una colección de CRUD. Será un sistema capaz d
 - Mostrar indicadores financieros básicos.
 
 Este recorte concentra el esfuerzo en el flujo principal y conserva las características que diferencian a EugenIA: automatización documental, integración fiscal, trazabilidad y apoyo a la gestión contable.
+
+---
+
+# 11. Cronograma revisado hasta la entrega final (vigente desde el 14/12/2026)
+
+## 11.1 Situación al 14/12/2026
+
+La regularidad se obtuvo con el estado actual del sistema. Quedan **13 de los 16 casos de uso completos** del alcance del 70%:
+
+| Estado | Casos de uso |
+|---|---|
+| Terminados e integrados | CUU-001, 002, 003, 004, 005, 006, 007, 008, 015, 016, 017, 018 |
+| Terminado, pendiente de PR | CUU-022 Consultar estado de comprobante |
+| Faltan (completos) | CUU-009 Balance General, CUU-010 Estado de Resultados, CUU-013 Historial de auditoría |
+| Faltan (parciales) | CUU-021 Dashboard financiero, CUU-011 Exportar Libro Diario |
+| Falta | Fase 7: estabilización, documentación y versión candidata |
+
+Además ya se resolvieron trabajos que no estaban en el plan original: cierre de sesión que invalida el token, lectura de facturas reales de distintos generadores, PDF sin texto y comprobantes en moneda extranjera.
+
+## 11.2 Fechas objetivo
+
+- **Entrega objetivo:** semana del **15 al 19 de febrero de 2027** (tercera semana de febrero).
+- **Fecha límite:** semana del **8 al 12 de marzo de 2027** (segunda semana de marzo). Las tres semanas entre ambas son margen, no trabajo planificado.
+
+## 11.3 Supuestos
+
+- Del 24/12/2026 al 3/1/2027 no se planifica trabajo (fiestas).
+- Carnaval: 8 y 9 de febrero de 2027 (feriados).
+- Se mantiene el método: una rama y un PR por caso de uso, CI obligatorio para integrar a `main`, pruebas del módulo al iterar y suite completa antes de cada commit, verificación de solo lectura contra la base real.
+- Se respetan las prioridades de la sección 6: ante un desvío se recorta primero la Prioridad 3.
+
+## 11.4 Etapas
+
+### Etapa A: Estados contables (Prioridad 1)
+
+**Fechas:** 14 al 23 de diciembre de 2026
+**Casos de uso:** CUU-009 Generar Balance General y CUU-010 Generar Estado de Resultados.
+
+- Balance General por período con subtotales por rubro, totales de Activo, Pasivo y Patrimonio Neto y validación de la ecuación patrimonial.
+- Estado de Resultados por período: ingresos, costos, gastos y resultado del ejercicio.
+- Navegación desde cada total hacia el Libro Mayor de las cuentas que lo componen.
+- Pruebas cruzadas: los saldos coinciden con el Libro Mayor y el resultado del Estado de Resultados coincide con el del Balance.
+- Comparación con otro período solo si sobra tiempo (Prioridad 3).
+
+**Hito (23/12):** el recorrido de la demostración llega hasta el paso 13 (sección 5).
+
+### Etapa B: Auditoría de punta a punta (Prioridad 2)
+
+**Fechas:** 4 al 15 de enero de 2027
+**Caso de uso:** CUU-013 Consultar historial de auditoría.
+
+- Consulta de auditoría con filtros por fecha, usuario, entidad y acción, con los valores anteriores y posteriores.
+- Revisión de cobertura: se auditan las operaciones críticas sobre comprobantes, asientos, usuarios y plan de cuentas.
+- Trazabilidad de un comprobante: carga OCR, corrección, validación con ARCA y contabilización, enlazada desde el estado del comprobante (CUU-022).
+
+**Hito (15/01):** los 16 casos de uso completos están integrados en `main`. El recorrido de la demostración se ejecuta completo (pasos 1 a 15) salvo el dashboard.
+
+### Etapa C: Dashboard y exportación (Prioridad 3, recortable)
+
+**Fechas:** 18 al 29 de enero de 2027
+**Casos de uso parciales:** CUU-021 Dashboard financiero y CUU-011 Exportar Libro Diario.
+
+- Dashboard: ventas y compras del período, resultado estimado, IVA débito y crédito, comprobantes pendientes de validación y observados, evolución mensual y acceso al detalle.
+- Exportación del Libro Diario a CSV.
+
+**Hito (29/01):** paso 14 de la demostración. Si la Etapa A o la B se atrasan, esta etapa se reduce a los indicadores del dashboard o se omite.
+
+### Etapa D: Estabilización y versión candidata (Fase 7)
+
+**Fechas:** 1 al 12 de febrero de 2027 (8 y 9 de febrero, feriados)
+
+- Prueba de punta a punta del recorrido de la sección 5, automatizada donde sea posible.
+- Revisión de permisos por rol y manejo uniforme de errores.
+- Datos de demostración repetibles (`datos_prueba.sql` y comprobantes de prueba).
+- Quitar `/api/auth/dev/usuarios` (CRUD sin sesión) en la versión que se presenta.
+- Documentación de instalación y ejecución, manual breve de usuario y registro de limitaciones conocidas (por ejemplo, el CUIT del receptor tomado como el del emisor en el OCR y la carga manual solo en pesos).
+- Ensayo completo de la demostración.
+
+**Hito (12/02):** versión candidata etiquetada en `main` y demostración ensayada.
+
+### Entrega: 15 al 19 de febrero de 2027
+
+Presentación con la versión candidata. Antes de empezar, reanudar la base serverless de Azure, que tarda en responder después de estar inactiva.
+
+### Margen: 22 de febrero al 12 de marzo de 2027
+
+Solo se usa si hay desvíos. No se incorporan casos de uso nuevos al alcance.
+
+## 11.5 Puntos de decisión
+
+| Fecha | Condición | Decisión |
+|---|---|---|
+| 23/12 | CUU-009 o CUU-010 sin terminar | Se completan en la primera semana de enero; la Etapa B se corre una semana y se reduce la Etapa C. |
+| 15/01 | Alguno de los 16 casos sin integrar | Se recorta la Etapa C al dashboard mínimo o se omite. |
+| 29/01 | Dashboard incompleto | Se presenta sin dashboard (sigue siendo 16/23 casos completos). |
+| 12/02 | Sin versión candidata estable o la demostración falla | La entrega pasa a la fecha límite (8 al 12 de marzo) y se usa el margen solo para estabilizar. |
+
+## 11.6 Hitos de control
+
+- **14/12/2026:** CUU-022 terminado.
+- **23/12/2026:** Balance General y Estado de Resultados.
+- **15/01/2027:** auditoría; 16 de 16 casos completos.
+- **29/01/2027:** dashboard y exportación (recortables).
+- **12/02/2027:** versión candidata y demostración ensayada.
+- **15 al 19/02/2027:** entrega objetivo.
+- **8 al 12/03/2027:** fecha límite.
