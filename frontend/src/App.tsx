@@ -4,6 +4,7 @@ import { RutaProtegida } from "./auth/RutaProtegida";
 import { Layout } from "./components/Layout";
 import { CambiarPasswordPage } from "./pages/CambiarPasswordPage";
 import { ClientesPage } from "./pages/clientes/ClientesPage";
+import { ComprobantesPage } from "./pages/comprobantes/ComprobantesPage";
 import { ComprasPage } from "./pages/compras/ComprasPage";
 import { DevUsuariosPage } from "./pages/DevUsuariosPage";
 import { DocumentosPage } from "./pages/documentos/DocumentosPage";
@@ -50,6 +51,7 @@ export function App() {
             <Route path="ventas" element={<VentasPage />} />
             <Route path="compras" element={<ComprasPage />} />
             <Route path="comprobantes-digitales" element={<DocumentosPage />} />
+            <Route path="comprobantes" element={<ComprobantesPage />} />
             <Route
               path="usuarios"
               element={

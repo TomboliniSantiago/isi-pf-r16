@@ -11,6 +11,7 @@ from app.routers import (
     auth,
     clientes,
     compras,
+    comprobantes,
     dev_usuarios,
     documentos,
     libro_mayor,
@@ -34,6 +35,7 @@ app.include_router(libro_mayor.router)
 app.include_router(ventas.router)
 app.include_router(compras.router)
 app.include_router(documentos.router)
+app.include_router(comprobantes.router)
 app.include_router(dev_usuarios.router)  # sin inicio de sesión: solo para desarrollo
 
 

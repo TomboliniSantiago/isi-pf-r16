@@ -64,6 +64,9 @@ export function Layout() {
           <NavLink to="/comprobantes-digitales" className="menu-item">
             Comprobantes digitales
           </NavLink>
+          <NavLink to="/comprobantes" className="menu-item">
+            Estado de comprobantes
+          </NavLink>
           {esAdmin && (
             <>
               <span className="menu-seccion">Administración</span>

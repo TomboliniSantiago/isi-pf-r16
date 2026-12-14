@@ -665,6 +665,13 @@ a {
 .filtros-4 {
   grid-template-columns: minmax(0, 2fr) repeat(3, minmax(0, 1fr));
 }
+/* CUU-022: búsqueda en su propia fila y cinco filtros debajo. */
+.filtros-comprobantes {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+.filtros-comprobantes .campo-busqueda {
+  grid-column: 1 / -1;
+}
 .codigo-cuenta {
   font-family: Consolas, "Courier New", monospace;
   white-space: nowrap;

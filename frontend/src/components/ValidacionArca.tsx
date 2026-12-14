@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import {
   arcaApi,
   estadoFiscal,
+  type DiferenciaArca,
   type TablaComprobante,
   type ValidacionArca as Validacion,
 } from "../api/arca";
@@ -29,7 +30,7 @@ const TIPO_ALERTA: Record<string, "exito" | "aviso" | "error"> = {
   INVALIDO: "error",
 };
 
-function formatearFechaHora(valor: string | null): string {
+export function formatearFechaHora(valor: string | null): string {
   if (!valor) return "—";
   const fecha = new Date(valor.endsWith("Z") || valor.includes("+") ? valor : `${valor}Z`);
   return fecha.toLocaleString("es-AR", { dateStyle: "short", timeStyle: "short" });
@@ -93,30 +94,7 @@ export function ValidacionArca({ tabla, id, cae, caeVencimiento, estado, anulado
           {resultado.mensaje}
         </Alerta>
       )}
-      {resultado && resultado.diferencias.length > 0 && (
-        <div className="tabla-contenedor">
-          <table className="tabla tabla-compacta">
-            <thead>
-              <tr>
-                <th>Dato</th>
-                <th>Registrado</th>
-                <th>Informado por ARCA</th>
-              </tr>
-            </thead>
-            <tbody>
-              {resultado.diferencias.map((d) => (
-                <tr key={d.campo}>
-                  <td>{d.etiqueta}</td>
-                  <td>{d.registrado ?? "—"}</td>
-                  <td>
-                    <strong>{d.arca ?? "—"}</strong>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
+      {resultado && resultado.diferencias.length > 0 && <TablaDiferencias diferencias={resultado.diferencias} />}
 
       {puedeValidar && !anulado && (
         <p>
@@ -130,32 +108,65 @@ export function ValidacionArca({ tabla, id, cae, caeVencimiento, estado, anulado
         </p>
       )}
 
-      {historial.length > 0 && (
-        <div className="tabla-contenedor">
-          <table className="tabla tabla-compacta">
-            <thead>
-              <tr>
-                <th>Fecha</th>
-                <th>Usuario</th>
-                <th>Resultado</th>
-                <th>Detalle</th>
-              </tr>
-            </thead>
-            <tbody>
-              {historial.map((v) => (
-                <tr key={v.id_validacion}>
-                  <td>{formatearFechaHora(v.fecha_inicio)}</td>
-                  <td>{v.usuario ?? "—"}</td>
-                  <td>
-                    <EtiquetaEstadoFiscal estado={v.estado} />
-                  </td>
-                  <td>{v.mensaje ?? "—"}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
+      {historial.length > 0 && <HistorialValidaciones historial={historial} />}
     </>
+  );
+}
+
+/** 5.b / 6.a: datos registrados que no coinciden con los que informa ARCA. */
+export function TablaDiferencias({ diferencias }: { diferencias: DiferenciaArca[] }) {
+  return (
+    <div className="tabla-contenedor">
+      <table className="tabla tabla-compacta">
+        <thead>
+          <tr>
+            <th>Dato</th>
+            <th>Registrado</th>
+            <th>Informado por ARCA</th>
+          </tr>
+        </thead>
+        <tbody>
+          {diferencias.map((d) => (
+            <tr key={d.campo}>
+              <td>{d.etiqueta}</td>
+              <td>{d.registrado ?? "—"}</td>
+              <td>
+                <strong>{d.arca ?? "—"}</strong>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+/** Historial de validaciones con ARCA, del intento más reciente al más antiguo (CUU-017 / CUU-022). */
+export function HistorialValidaciones({ historial }: { historial: Validacion[] }) {
+  return (
+    <div className="tabla-contenedor">
+      <table className="tabla tabla-compacta">
+        <thead>
+          <tr>
+            <th>Fecha</th>
+            <th>Usuario</th>
+            <th>Resultado</th>
+            <th>Detalle</th>
+          </tr>
+        </thead>
+        <tbody>
+          {historial.map((v) => (
+            <tr key={v.id_validacion}>
+              <td>{formatearFechaHora(v.fecha_inicio)}</td>
+              <td>{v.usuario ?? "—"}</td>
+              <td>
+                <EtiquetaEstadoFiscal estado={v.estado} />
+              </td>
+              <td>{v.mensaje ?? "—"}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   );
 }

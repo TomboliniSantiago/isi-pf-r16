@@ -87,8 +87,11 @@ def listar(
     estado: EstadoVenta | None,
     buscar: str | None,
     limite: int = 500,
+    estado_fiscal: str | None = None,
 ) -> list[Venta]:
     consulta = select(Venta)
+    if estado_fiscal:
+        consulta = consulta.where(Venta.estado_fiscal == estado_fiscal)
     if desde:
         consulta = consulta.where(Venta.fecha_emision >= desde)
     if hasta:
